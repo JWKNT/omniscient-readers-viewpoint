@@ -17,9 +17,6 @@
   };
 
   const elements = {
-    chapterCount: document.querySelector("#chapter-count"),
-    lineCount: document.querySelector("#line-count"),
-    updatedAt: document.querySelector("#updated-at"),
     viewSwitcher: document.querySelector("#view-switcher"),
     parallelMode: document.querySelector("#parallel-mode"),
     englishMode: document.querySelector("#english-mode"),
@@ -543,9 +540,6 @@
       state.scope = ["chapter", "all"].includes(params.get("scope")) ? params.get("scope") : "chapter";
       state.mode = state.hasKorean && params.get("mode") !== "en" && (params.has("mode") || savedMode() !== "english") ? "parallel" : "english";
 
-      elements.chapterCount.textContent = number.format(state.index.chapterCount);
-      elements.lineCount.textContent = number.format(state.index.lineCount);
-      elements.updatedAt.textContent = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(state.index.generatedAt));
       elements.search.value = state.query;
       elements.clearSearch.hidden = !state.query;
       document.querySelector(`input[name="search-scope"][value="${state.scope}"]`).checked = true;

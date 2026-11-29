@@ -1,7 +1,5 @@
 .view-switcher[hidden] { display: none; }
 
-.intro p { margin-top: 0; }
-
 /* The novel has many short paragraphs, so the reader mode sets them closer than a script. */
 .english-reader-mode .script-line,
 .english-reader-mode .script-line + .script-line { margin-bottom: 1em; }
@@ -34,7 +32,7 @@
 .reader-controls .chapter-picker-button > span:first-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .chapter-picker { min-width: 0; }
 .chapter-control { min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
-.reader-controls { grid-template-columns: minmax(0, 1.2fr) auto minmax(180px, 1fr) auto; }
+.reader-controls { grid-template-columns: minmax(0, 1.2fr) auto minmax(180px, 1fr) auto; padding-top: 1.5rem; }
 
 @media (max-width: 860px) {
   .reader-controls { grid-template-columns: minmax(0, 1fr) auto; }
