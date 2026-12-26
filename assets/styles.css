@@ -157,3 +157,41 @@
   /* Center the three columns over the 780px reading area. */
   .chapter-control .chapter-menu { width: 900px; margin-left: -60px; }
 }
+
+/* The folio sits level with the paragraph at the centre of the page.
+   It takes no space from the text and disappears in narrower layouts. */
+.reading-position { display: none; }
+@media screen {
+  @container reader (min-width: 65rem) {
+    .english-reader-mode .reading-position:not([hidden]) {
+      position: sticky;
+      top: 50vh;
+      display: block;
+      height: 0;
+      width: calc((100% - 780px) / 2);
+      text-align: right;
+      text-wrap: balance;
+      color: var(--muted-strong);
+      font: var(--text-ui, .875rem)/1.4 var(--serif);
+      font-variant-numeric: tabular-nums;
+    }
+    .reading-position strong {
+      position: absolute;
+      bottom: .75rem;
+      right: 0;
+      font: 700 1.125rem/1.25 var(--display);
+      color: var(--ink);
+    }
+    .reading-position small {
+      display: block;
+      margin-bottom: .3rem;
+      font: var(--text-ui, .875rem)/1.3 var(--serif);
+      color: var(--blue-dark);
+    }
+    .reading-position span {
+      display: block;
+      padding-top: .6rem;
+      background: linear-gradient(to right, var(--blue) var(--progress), var(--line) var(--progress)) top / 100% 2px no-repeat;
+    }
+  }
+}

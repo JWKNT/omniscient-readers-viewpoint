@@ -21,7 +21,7 @@
     <script src="https://jehlp.net/site-theme/v2/theme.js?v=20261009-reading-folio"></script>
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/reader.css?v=20261225-reader">
-    <link rel="stylesheet" href="assets/styles.css?v=20261226-chapter-list">
+    <link rel="stylesheet" href="assets/styles.css?v=20261226-position">
   </head>
   <body class="english-reader-mode" data-site-tone="plum">
     <a class="skip-link" href="#script-lines">Skip to text</a>
@@ -76,6 +76,10 @@
         <button class="clear-search" id="clear-search" type="button" hidden>Clear</button>
       </section>
 
+      <aside class="reading-position" aria-label="Reading position" hidden>
+        <strong></strong>
+        <span></span>
+      </aside>
       <section class="script-heading" aria-live="polite">
         <div>
           <h2 id="chapter-title">Loading…</h2>
@@ -114,6 +118,6 @@
       </article>
     </template>
 
-    <script src="assets/app.js?v=20261226-chapter-list"></script>
+    <script src="assets/app.js?v=20261226-position"></script>
   </body>
 </html>

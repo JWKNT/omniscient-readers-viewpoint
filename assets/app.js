@@ -504,7 +504,56 @@
     elements.search.placeholder = state.scope === "all" ? "Search the whole novel" : "Search this chapter";
   }
 
+  function trackReadingPosition() {
+    const folio = document.querySelector(".reading-position");
+    const title = folio.querySelector("strong");
+    const count = folio.querySelector("span");
+    let lines = [];
+    let pending = false;
+    let current;
+
+    function update() {
+      pending = false;
+      folio.hidden = !lines.length || !elements.resultStatus.hidden || elements.chapterTitle.getBoundingClientRect().bottom > 0;
+      if (!folio.offsetWidth) return;
+      // The lines are in reading order. Skip scene dividers, using the same
+      // paragraph numbers as the chapter's deep links.
+      const midpoint = window.innerHeight / 2;
+      let low = 0;
+      let high = lines.length;
+      while (low + 1 < high) {
+        const mid = Math.floor((low + high) / 2);
+        if (lines[mid].getBoundingClientRect().top <= midpoint) low = mid;
+        else high = mid;
+      }
+      if (current === lines[low]) return;
+      current = lines[low];
+      count.textContent = `Paragraph ${current.querySelector(".line-number").textContent} of ${number.format(lines.length)}`;
+      folio.style.setProperty("--progress", `${100 * (low + 1) / lines.length}%`);
+    }
+
+    function schedule() {
+      if (!pending) requestAnimationFrame(update);
+      pending = true;
+    }
+    new MutationObserver(() => {
+      lines = elements.scriptLines.querySelectorAll(".script-line");
+      const meta = chapterMeta();
+      title.textContent = meta.title;
+      if (meta.label) {
+        const chapter = document.createElement("small");
+        chapter.textContent = chapterChoice(meta);
+        title.prepend(chapter);
+      }
+      schedule();
+    }).observe(elements.scriptLines, { childList: true });
+    new ResizeObserver(schedule).observe(elements.scriptLines);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+  }
+
   function bindEvents() {
+    trackReadingPosition();
     elements.parallelMode.addEventListener("click", () => {
       state.mode = "parallel";
       updateReadingMode();
