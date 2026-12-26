@@ -107,3 +107,13 @@ test('printed angle brackets stay in the text and in the search', () => {
   vm.runInContext(extract('searchableText'), search);
   assert.match(search.searchableText({ id: 'a:1', en: '<Star Stream>' }), /<star stream>/);
 });
+
+test('the closed picker distinguishes the prologue and notes from numbered chapters', () => {
+  const context = { state: { index } };
+  vm.createContext(context);
+  vm.runInContext(extract('chapterChoice'), context);
+  const choices = index.chapters.map(meta => context.chapterChoice(meta));
+  assert.equal(new Set(choices).size, index.chapters.length);
+  assert.deepEqual(choices.slice(0, 2), ['Prologue', 'Chapter 1']);
+  assert.deepEqual(choices.slice(-2), ['Epilogue 5', 'Author’s closing note']);
+});

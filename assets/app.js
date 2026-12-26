@@ -49,6 +49,13 @@
     return meta.label ? `${meta.label}. ${meta.title}` : meta.title;
   }
 
+  // In the closed picker, show the printed chapter number or part name.
+  // The heading and the open menu keep the full titles.
+  function chapterChoice(meta) {
+    if (/^\d+$/.test(meta.label)) return `Chapter ${meta.label}`;
+    return meta.label || state.index.parts.find(part => part.id === meta.part)?.label || meta.title;
+  }
+
   function queryTerms() {
     return state.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   }
@@ -204,7 +211,7 @@
   function updateChapterControls() {
     const meta = chapterMeta();
     const adjacent = adjacentChapters();
-    elements.chapterValue.textContent = chapterLabel(meta);
+    elements.chapterValue.textContent = chapterChoice(meta);
     elements.previousChapter.disabled = !adjacent.previous;
     elements.nextChapter.disabled = !adjacent.next;
     elements.previousChapter.setAttribute(
@@ -387,11 +394,10 @@
   async function renderCurrentChapter() {
     const token = ++state.searchToken;
     const meta = chapterMeta();
-    const position = state.index.chapters.findIndex((chapter) => chapter.slug === state.chapter) + 1;
     elements.resultStatus.hidden = false;
     elements.resultStatus.textContent = "Loading text…";
     elements.chapterTitle.textContent = chapterLabel(meta);
-    elements.chapterProgress.textContent = `Chapter ${position} of ${state.index.chapters.length} · ${number.format(meta.lineCount)} paragraphs`;
+    elements.chapterProgress.textContent = `${number.format(meta.lineCount)} paragraphs`;
 
     const terms = queryTerms();
     const chapterSlugs = terms.length && state.scope === "all"
