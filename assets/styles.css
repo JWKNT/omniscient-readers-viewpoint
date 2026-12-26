@@ -6,6 +6,44 @@
 
 .script-line.is-target { background: var(--surface-blue); }
 
+/* The unfiltered chapter opens like a book. Search keeps the compact
+   heading and its match count on one row. */
+.english-reader-mode .script-heading:has(.result-status[hidden]) {
+  padding-block: 1.75rem .85rem;
+  border-bottom: 0;
+}
+.script-heading:has(.result-status[hidden]) > div {
+  display: block;
+  text-align: center;
+}
+.script-heading:has(.result-status[hidden]) h2 {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.25;
+}
+.script-heading:has(.result-status[hidden]) p {
+  text-align: center;
+  margin-top: .35rem;
+}
+.english-reader-mode .script-heading:has(.result-status[hidden]) + .script-lines { padding-top: .85rem; }
+
+/* Each paragraph is a separate line. Justifying preserved spaces can
+   push the last word beyond the measure in Firefox. */
+.english .line-text { white-space: pre-line; }
+.system-line .line-text { color: color-mix(in srgb, var(--site-accent) 75%, var(--ink)); }
+.separator .english .line-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .9rem;
+  color: var(--site-accent);
+  line-height: 1.4;
+}
+.separator .line-text::before, .separator .line-text::after {
+  content: "";
+  width: min(5rem, 20%);
+  border-top: 1px solid var(--line-strong);
+}
+
 .break-line .language-column { align-items: center; }
 .break-line .line-text { color: var(--muted); text-align: center; }
 

@@ -386,6 +386,8 @@
     article.dataset.chapter = meta.slug;
     article.classList.toggle("system-line", line.t === "system");
     article.classList.toggle("break-line", line.t === "break");
+    // The novel also sets off passages with a single plus on its own line.
+    if (!terms.length && (line.t === "break" || line.en === "+")) article.classList.add("separator");
 
     const lineNumber = article.querySelector(".line-number");
     lineNumber.href = href;
