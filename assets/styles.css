@@ -134,3 +134,26 @@
 }
 .result-chapter:first-child { margin-top: 1.15rem; }
 .english-reader-mode .script-line:has(+ .result-chapter) { border-bottom: 0; }
+
+/* Let a wrapped title start under its own words, including in filtered results. */
+.reader-controls .chapter-menu-option:has(.chapter-index):not([hidden]) {
+  display: grid;
+  grid-template-columns: 2.45em minmax(0, 1fr);
+  gap: .55rem;
+  align-items: baseline;
+}
+.chapter-index {
+  color: var(--muted-strong);
+  font: .8125rem/1.4 var(--mono);
+  text-align: right;
+}
+.chapter-index + span { overflow-wrap: anywhere; text-wrap: pretty; }
+.chapter-menu-option:is(:hover, :focus, [aria-selected="true"]) .chapter-index { color: var(--blue-dark); }
+.chapter-menu-group:not(:first-child) .chapter-menu-heading {
+  color: var(--blue-dark);
+  font: 700 1rem/1.4 var(--display);
+}
+@media (min-width: 960px) {
+  /* Center the three columns over the 780px reading area. */
+  .chapter-control .chapter-menu { width: 900px; margin-left: -60px; }
+}

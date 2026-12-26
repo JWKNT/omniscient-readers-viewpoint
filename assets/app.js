@@ -304,7 +304,17 @@
         option.dataset.slug = slug;
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
-        option.textContent = chapterLabel(chapterMeta(slug));
+        const meta = chapterMeta(slug);
+        if (/^\d+$/.test(meta.label)) {
+          const number = document.createElement("span");
+          number.className = "chapter-index";
+          number.textContent = `${meta.label}.`;
+          const title = document.createElement("span");
+          title.textContent = meta.title;
+          option.append(number, " ", title);
+        } else {
+          option.textContent = chapterLabel(meta);
+        }
         option.addEventListener("click", () => {
           closeChapterMenu({ restoreFocus: true });
           selectChapter(slug);
