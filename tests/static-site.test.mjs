@@ -117,3 +117,15 @@ test('the closed picker distinguishes the prologue and notes from numbered chapt
   assert.deepEqual(choices.slice(0, 2), ['Prologue', 'Chapter 1']);
   assert.deepEqual(choices.slice(-2), ['Epilogue 5', 'Author’s closing note']);
 });
+
+test('chapter finder distinguishes printed numbers, titles and front matter', () => {
+  const context = vm.createContext({ state: { index } });
+  for (const name of ['chapterChoice', 'chapterMatches']) vm.runInContext(extract(name), context);
+  const hits = query => index.chapters.filter(meta => context.chapterMatches(meta, query)).map(meta => meta.slug);
+  assert.deepEqual(hits('1'), ['chapter-001']);
+  assert.deepEqual(hits('chapter 001'), ['chapter-001']);
+  assert.deepEqual(hits('paid service'), ['chapter-001']);
+  assert.deepEqual(hits('prologue'), ['prologue']);
+  assert.ok(hits("author's").includes('author-note-2'));
+  assert.deepEqual(hits('12345'), []);
+});

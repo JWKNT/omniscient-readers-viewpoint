@@ -45,7 +45,42 @@
 .chapter-menu-options .chapter-menu-group:nth-child(n) { border-right: 0; }
 .chapter-menu-options .chapter-menu-group + .chapter-menu-group { border-left: 1px solid var(--line); }
 .chapter-menu-options .chapter-menu-group:nth-child(3n + 2) { border-left: 0; }
-@media (max-width: 560px) {
+.chapter-menu { container: chapters / inline-size; }
+@container chapters (max-width: 37rem) {
+  .chapter-menu-options:not(.filtered) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chapter-menu-options .chapter-menu-group:nth-child(3n + 2) { border-left: 1px solid var(--line); }
   .chapter-menu-options .chapter-menu-group:nth-child(even) { border-left: 0; }
+}
+@container chapters (max-width: 24rem) {
+  .chapter-menu-options:not(.filtered) { grid-template-columns: 1fr; }
+  .chapter-menu-options .chapter-menu-group:nth-child(n) { border-left: 0; }
+  .chapter-menu-options:not(.filtered) .chapter-menu-group:first-child { display: block; }
+}
+
+/* Keep the chapter finder separate from the full-text search. */
+.chapter-menu-toolbar { gap: .5rem; padding: .6rem .75rem; }
+.reader-controls #chapter-filter { flex: 1 1 10rem; }
+.chapter-menu-toolbar #chapter-matches { margin: 0; }
+.chapter-menu-toolbar #chapter-matches:empty { display: none; }
+.chapter-menu-options .chapter-menu-option { scroll-margin-top: 4rem; }
+.chapter-menu-options.filtered {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+}
+.chapter-menu-options.filtered .chapter-menu-group { display: contents; }
+.chapter-menu-options.filtered .chapter-menu-heading { display: none; }
+.reader-controls .chapter-menu-options.filtered button { padding-inline: .8rem; }
+
+/* The heading already names the chapter during a local search. Put each
+   paragraph link beside its passage on a wide page. */
+.english-reader-mode .script-line:has(.line-context:not([hidden])) {
+  padding: .9rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.english-reader-mode .script-lines:has(.line-context:not([hidden])) { padding-top: 0; }
+.line-context.paragraph-link { font: .8125rem/1.6 var(--mono); text-decoration-color: var(--line-strong); }
+@container reader (min-width: 48rem) {
+  .language-column:has(.paragraph-link) { position: relative; }
+  .paragraph-link { position: absolute; right: calc(100% + .85rem); top: .3rem; white-space: nowrap; }
 }

@@ -24,6 +24,8 @@
     chapterButton: document.querySelector("#chapter-menu-button"),
     chapterValue: document.querySelector("#chapter-menu-value"),
     chapterMenu: document.querySelector("#chapter-menu"),
+    chapterFilter: document.querySelector("#chapter-filter"),
+    chapterMatches: document.querySelector("#chapter-matches"),
     chapterMenuOptions: document.querySelector("#chapter-menu-options"),
     previousChapter: document.querySelector("#previous-chapter"),
     nextChapter: document.querySelector("#next-chapter"),
@@ -228,18 +230,41 @@
     updateEndNavigation();
   }
 
+  function chapterMatches(meta, query) {
+    const number = /^(?:chapter\s*)?0*(\d+)$/.exec(query);
+    if (number) return meta.label === number[1];
+    const name = `${chapterChoice(meta)} ${meta.title}`.toLowerCase().replaceAll("’", "'");
+    return name.includes(query.replaceAll("’", "'"));
+  }
+
+  function filterChapters() {
+    const query = elements.chapterFilter.value.trim().toLowerCase();
+    const options = elements.chapterMenuOptions;
+    options.classList.toggle("filtered", Boolean(query));
+    let count = 0;
+    for (const option of options.querySelectorAll(".chapter-menu-option")) {
+      option.hidden = Boolean(query) && !chapterMatches(chapterMeta(option.dataset.slug), query);
+      if (!option.hidden) count++;
+    }
+    elements.chapterMatches.textContent = !query ? "" : count === 0 ? "No matches" : count === 1 ? "1 match" : `${count} matches`;
+    elements.chapterMenu.scrollTop = 0;
+  }
+
   function closeChapterMenu({ restoreFocus = false } = {}) {
     elements.chapterMenu.hidden = true;
     elements.chapterButton.setAttribute("aria-expanded", "false");
     if (restoreFocus) elements.chapterButton.focus();
   }
 
-  function openChapterMenu() {
+  function openChapterMenu({ focusSelection = false } = {}) {
+    elements.chapterFilter.value = "";
+    filterChapters();
     elements.chapterMenu.hidden = false;
     elements.chapterButton.setAttribute("aria-expanded", "true");
     const selected = elements.chapterMenuOptions.querySelector('[aria-selected="true"]');
     selected?.scrollIntoView({ block: "nearest" });
-    selected?.focus();
+    if (focusSelection) selected?.focus();
+    else elements.chapterFilter.focus({ preventScroll: true });
   }
 
   // A long part is split into groups of ten, so the menu stays compact.
@@ -378,7 +403,10 @@
       const context = article.querySelector(".line-context");
       context.hidden = false;
       context.href = href;
-      context.textContent = `${chapterLabel(meta)} · ${line.i}`;
+      const local = state.scope === "chapter";
+      context.classList.toggle("paragraph-link", local);
+      context.textContent = local ? `¶ ${line.i}` : `${chapterLabel(meta)} · ${line.i}`;
+      context.setAttribute("aria-label", `${chapterLabel(meta)}, paragraph ${line.i}`);
     }
     return article;
   }
@@ -474,11 +502,23 @@
     elements.chapterButton.addEventListener("keydown", (event) => {
       if (["ArrowDown", "ArrowUp"].includes(event.key) && elements.chapterMenu.hidden) {
         event.preventDefault();
-        openChapterMenu();
+        openChapterMenu({ focusSelection: true });
       }
     });
+    const visibleOptions = () => [...elements.chapterMenuOptions.querySelectorAll(".chapter-menu-option:not([hidden])")];
+    elements.chapterFilter.addEventListener("input", filterChapters);
+    elements.chapterFilter.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
+      event.preventDefault();
+      const options = visibleOptions();
+      const current = options.find(option => option.getAttribute("aria-selected") === "true");
+      const target = !elements.chapterFilter.value.trim() && current
+        ? current : options.at(event.key === "ArrowUp" ? -1 : 0);
+      if (event.key === "Enter") target?.click();
+      else target?.focus();
+    });
     elements.chapterMenuOptions.addEventListener("keydown", (event) => {
-      const options = [...elements.chapterMenuOptions.querySelectorAll(".chapter-menu-option")];
+      const options = visibleOptions();
       const position = options.indexOf(document.activeElement);
       let target;
       if (["ArrowDown", "ArrowRight"].includes(event.key)) target = options[(position + 1) % options.length];
