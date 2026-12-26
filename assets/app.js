@@ -405,9 +405,8 @@
       const context = article.querySelector(".line-context");
       context.hidden = false;
       context.href = href;
-      const local = state.scope === "chapter";
-      context.classList.toggle("paragraph-link", local);
-      context.textContent = local ? `¶ ${line.i}` : `${chapterLabel(meta)} · ${line.i}`;
+      context.classList.add("paragraph-link");
+      context.textContent = `¶ ${line.i}`;
       context.setAttribute("aria-label", `${chapterLabel(meta)}, paragraph ${line.i}`);
     }
     return article;
@@ -426,11 +425,12 @@
     const meta = chapterMeta();
     elements.resultStatus.hidden = false;
     elements.resultStatus.textContent = "Loading text…";
-    elements.chapterTitle.textContent = chapterLabel(meta);
-    elements.chapterProgress.textContent = `${number.format(meta.lineCount)} paragraphs`;
-
     const terms = queryTerms();
-    const chapterSlugs = terms.length && state.scope === "all"
+    const wholeNovel = terms.length && state.scope === "all";
+    elements.chapterTitle.textContent = wholeNovel ? "All chapters" : chapterLabel(meta);
+    elements.chapterProgress.textContent = wholeNovel ? "" : `${number.format(meta.lineCount)} paragraphs`;
+
+    const chapterSlugs = wholeNovel
       ? state.index.chapters.map((chapter) => chapter.slug)
       : [state.chapter];
 
@@ -442,11 +442,19 @@
       let totalMatches = 0;
       for (const chapter of chapters) {
         const chapterInfo = chapterMeta(chapter.slug);
+        let firstMatch = true;
         for (const line of chapter.lines) {
           if (!matches(line, terms)) continue;
           totalMatches += 1;
           // The limit applies to search results. A chapter always shows in full.
           if (!terms.length || shownResults < MAX_RESULTS) {
+            if (wholeNovel && firstMatch) {
+              const heading = document.createElement("h3");
+              heading.className = "result-chapter";
+              heading.textContent = chapterLabel(chapterInfo);
+              results.push(heading);
+              firstMatch = false;
+            }
             if (line.div && !terms.length) results.push(makeDivider());
             results.push(makeLineArticle(line, chapterInfo, terms));
             shownResults += 1;

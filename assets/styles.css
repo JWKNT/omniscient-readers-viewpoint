@@ -122,3 +122,15 @@
   .language-column:has(.paragraph-link) { position: relative; }
   .paragraph-link { position: absolute; right: calc(100% + .85rem); top: .3rem; white-space: nowrap; }
 }
+
+/* The chapter appears once above its matching passages. Keep the links to
+   individual paragraphs aligned with the reading column below the heading. */
+.result-chapter {
+  margin: 1.6rem 0 0;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--site-accent);
+  font: 700 1.125rem/1.4 var(--display);
+}
+.result-chapter:first-child { margin-top: 1.15rem; }
+.english-reader-mode .script-line:has(+ .result-chapter) { border-bottom: 0; }

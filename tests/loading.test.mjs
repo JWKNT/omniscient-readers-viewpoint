@@ -78,6 +78,7 @@ function renderHarness() {
   const meta = id => ({ slug: id, title: id, lineCount: 1 });
   const state = { chapter: 'a', searchToken: 0, scope: 'chapter', query: '', index: { chapters: [meta('a'), meta('b')] } };
   const context = {
+    document: { createElement: tagName => ({ tagName }) },
     state, elements, Promise, MAX_RESULTS: 500, number: new Intl.NumberFormat('en-US'),
     chapterMeta: (id = state.chapter) => meta(id), chapterLabel: chapter => chapter.title,
     queryTerms: () => state.query ? [state.query] : [], matches: () => true,
@@ -145,4 +146,20 @@ test('scene dividers show in the full text and not between search results', asyn
   h.requests.get('a').resolve({ slug: 'a', lines });
   await search;
   assert.deepEqual(h.elements.scriptLines.children, lines);
+});
+
+test('whole-novel matches start with one heading per nonempty chapter', async () => {
+  const h = renderHarness();
+  h.state.scope = 'all';
+  h.state.query = 'text';
+  const search = h.renderCurrentChapter();
+  const lines = [{ id: 'a:1' }, { id: 'a:2' }];
+  h.requests.get('a').resolve({ slug: 'a', lines });
+  h.requests.get('b').resolve({ slug: 'b', lines: [] });
+  await search;
+  assert.equal(h.elements.chapterTitle.textContent, 'All chapters');
+  assert.equal(h.elements.chapterProgress.textContent, '');
+  assert.equal(h.elements.scriptLines.children[0].textContent, 'a');
+  assert.deepEqual(h.elements.scriptLines.children.slice(1), lines);
+  assert.equal(h.elements.resultStatus.textContent, '2 matches');
 });
